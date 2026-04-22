@@ -1,0 +1,14 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Runtime caches
+__pycache__/
+*.pyc
+.playwright-cli/
+
+# Dependency/build outputs
+node_modules/
+dist/
+build/
