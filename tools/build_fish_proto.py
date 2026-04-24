@@ -100,14 +100,22 @@ def crop_right_upper_fish(source: Image.Image, crop: tuple[float, float, float, 
     return cutout.crop(tight)
 
 
-def region_mask(size: tuple[int, int], polygons: list[list[tuple[float, float]]]) -> Image.Image:
+def region_mask(
+    size: tuple[int, int],
+    polygons: list[list[tuple[float, float]]],
+    dilate: int = 5,
+    feather: float = 0.7,
+) -> Image.Image:
     width, height = size
     mask = Image.new("L", size, 0)
     draw = ImageDraw.Draw(mask)
     for polygon in polygons:
         points = [(x * width, y * height) for x, y in polygon]
         draw.polygon(points, fill=255)
-    return mask.filter(ImageFilter.GaussianBlur(0.35))
+    if dilate > 0:
+        kernel_size = dilate * 2 + 1
+        mask = mask.filter(ImageFilter.MaxFilter(kernel_size))
+    return mask.filter(ImageFilter.GaussianBlur(feather))
 
 
 def save_part(
@@ -116,12 +124,26 @@ def save_part(
     name: str,
     polygons: list[list[tuple[float, float]]],
     pivot: tuple[float, float],
+    dilate: int = 5,
+    feather: float = 0.7,
+    box_margin: int = 8,
+    exclude_polygons: list[list[tuple[float, float]]] | None = None,
+    exclude_dilate: int = 3,
+    exclude_feather: float = 0.55,
 ) -> dict[str, object]:
     alpha = full.getchannel("A")
-    mask = region_mask(full.size, polygons)
+    mask = region_mask(full.size, polygons, dilate=dilate, feather=feather)
+    if exclude_polygons:
+        exclude_mask = region_mask(
+            full.size,
+            exclude_polygons,
+            dilate=exclude_dilate,
+            feather=exclude_feather,
+        )
+        mask = ImageChops.subtract(mask, exclude_mask)
     part_alpha = ImageChops.multiply(alpha, mask)
     box = alpha_bbox(part_alpha)
-    box = expand_box(box, 4, full.width, full.height)
+    box = expand_box(box, box_margin, full.width, full.height)
 
     part = full.copy()
     part.putalpha(part_alpha)
@@ -139,6 +161,35 @@ def save_part(
             "x": pivot_abs[0] - box[0],
             "y": pivot_abs[1] - box[1],
         },
+    }
+
+
+def save_mask(
+    full: Image.Image,
+    output_dir: Path,
+    name: str,
+    polygons: list[list[tuple[float, float]]],
+    dilate: int = 4,
+    feather: float = 0.6,
+    box_margin: int = 6,
+) -> dict[str, object]:
+    alpha = full.getchannel("A")
+    mask = region_mask(full.size, polygons, dilate=dilate, feather=feather)
+    mask_alpha = ImageChops.multiply(alpha, mask)
+    box = alpha_bbox(mask_alpha)
+    box = expand_box(box, box_margin, full.width, full.height)
+
+    sensor = Image.new("RGBA", full.size, (255, 255, 255, 0))
+    sensor.putalpha(mask_alpha)
+    sensor = sensor.crop(box)
+    sensor.save(output_dir / f"{name}.png")
+
+    return {
+        "file": f"{name}.png",
+        "x": box[0],
+        "y": box[1],
+        "width": box[2] - box[0],
+        "height": box[3] - box[1],
     }
 
 
@@ -185,48 +236,123 @@ def build(source_path: Path, output_dir: Path, crop: tuple[float, float, float, 
     full.save(output_dir / "full.png")
 
     # Relative masks assume the right-upper fish is side-on: head/body on the
-    # left, flowing tail on the right.
+    # left, flowing tail on the right. Regions intentionally overlap around
+    # roots so animated pieces stay visually connected.
+    tail_body_core = [
+        [(0.00, 0.04), (0.38, 0.04), (0.40, 0.70), (0.22, 0.90), (0.00, 0.84)],
+        [(0.16, 0.28), (0.40, 0.30), (0.41, 0.64), (0.15, 0.68)],
+    ]
+    fin_body_core = [
+        [(0.00, 0.24), (0.22, 0.25), (0.24, 0.46), (0.08, 0.50), (0.00, 0.42)],
+    ]
+    body_free_polygons = [
+        [(0.73, 0.09), (0.88, 0.11), (1.00, 0.25), (0.84, 0.37), (0.74, 0.35)],
+        [(0.72, 0.32), (1.00, 0.31), (1.00, 0.61), (0.74, 0.59)],
+        [(0.71, 0.50), (0.80, 0.53), (1.00, 0.98), (0.73, 0.88)],
+        [(0.22, 0.53), (0.30, 0.52), (0.34, 0.80), (0.24, 0.82), (0.21, 0.63)],
+    ]
+    head_sensor_polygons = [
+        [(0.00, 0.04), (0.20, 0.00), (0.32, 0.08), (0.37, 0.24), (0.35, 0.40), (0.24, 0.54), (0.08, 0.58), (0.00, 0.46)],
+    ]
     part_specs = {
         "body": {
             "pivot": (0.36, 0.52),
+            "dilate": 5,
+            "feather": 0.8,
+            "box_margin": 8,
+            "exclude_polygons": body_free_polygons,
+            "exclude_dilate": 1,
+            "exclude_feather": 0.45,
             "polygons": [
-                [(0.00, 0.00), (0.48, 0.00), (0.50, 1.00), (0.00, 1.00)],
-                [(0.38, 0.26), (0.58, 0.34), (0.56, 0.64), (0.38, 0.70)],
+                [(0.00, 0.04), (0.47, 0.00), (0.52, 0.23), (0.53, 0.56), (0.40, 0.82), (0.22, 0.96), (0.00, 0.90)],
+                [(0.33, 0.29), (0.57, 0.33), (0.58, 0.60), (0.34, 0.65)],
+                [(0.15, 0.41), (0.31, 0.41), (0.33, 0.57), (0.17, 0.60)],
+                [(0.42, 0.14), (0.64, 0.18), (0.65, 0.34), (0.45, 0.36)],
+                [(0.43, 0.42), (0.62, 0.44), (0.64, 0.82), (0.44, 0.84)],
+                [(0.47, 0.20), (0.74, 0.23), (0.77, 0.45), (0.56, 0.48), (0.46, 0.34)],
+                [(0.49, 0.32), (0.78, 0.34), (0.80, 0.71), (0.54, 0.74)],
+                [(0.16, 0.34), (0.28, 0.34), (0.35, 0.52), (0.24, 0.62), (0.13, 0.54)],
             ],
         },
         "tail_upper": {
             "pivot": (0.42, 0.47),
+            "dilate": 5,
+            "feather": 0.8,
+            "box_margin": 8,
+            "exclude_polygons": tail_body_core,
+            "exclude_dilate": 2,
             "polygons": [
-                [(0.30, 0.34), (0.50, 0.06), (0.78, 0.12), (0.98, 0.28), (0.61, 0.48), (0.36, 0.50)],
+                [(0.42, 0.04), (0.77, 0.10), (0.99, 0.27), (0.66, 0.47), (0.43, 0.48)],
+                [(0.36, 0.28), (0.56, 0.31), (0.62, 0.50), (0.37, 0.50)],
             ],
         },
         "tail_mid": {
             "pivot": (0.43, 0.50),
+            "dilate": 5,
+            "feather": 0.85,
+            "box_margin": 8,
+            "exclude_polygons": tail_body_core,
+            "exclude_dilate": 2,
             "polygons": [
-                [(0.34, 0.39), (0.98, 0.31), (1.00, 0.60), (0.35, 0.62)],
+                [(0.47, 0.31), (1.00, 0.29), (1.00, 0.63), (0.49, 0.65)],
+                [(0.46, 0.42), (0.67, 0.39), (0.69, 0.58), (0.47, 0.59)],
             ],
         },
         "tail_lower": {
             "pivot": (0.41, 0.55),
+            "dilate": 5,
+            "feather": 0.85,
+            "box_margin": 8,
+            "exclude_polygons": tail_body_core,
+            "exclude_dilate": 2,
             "polygons": [
-                [(0.30, 0.52), (0.55, 0.55), (0.95, 0.93), (0.52, 0.82), (0.33, 0.65)],
-                [(0.34, 0.60), (0.70, 0.58), (0.92, 0.76), (0.48, 0.72)],
+                [(0.44, 0.44), (0.60, 0.47), (0.98, 0.97), (0.48, 0.84), (0.43, 0.66)],
+                [(0.47, 0.56), (0.73, 0.55), (0.95, 0.79), (0.50, 0.74)],
+                [(0.46, 0.47), (0.60, 0.44), (0.62, 0.60), (0.45, 0.61)],
             ],
         },
         "fin_ventral": {
             "pivot": (0.27, 0.54),
+            "dilate": 4,
+            "feather": 0.8,
+            "box_margin": 8,
+            "exclude_polygons": fin_body_core,
+            "exclude_dilate": 2,
             "polygons": [
-                [(0.18, 0.43), (0.36, 0.45), (0.44, 0.78), (0.26, 0.72)],
+                [(0.04, 0.40), (0.28, 0.39), (0.40, 0.88), (0.16, 0.88), (0.05, 0.60)],
+                [(0.12, 0.42), (0.30, 0.44), (0.36, 0.66), (0.16, 0.70)],
             ],
         },
     }
 
     parts = {}
     for name, spec in part_specs.items():
-        parts[name] = save_part(full, output_dir, name, spec["polygons"], spec["pivot"])
+        parts[name] = save_part(
+            full,
+            output_dir,
+            name,
+            spec["polygons"],
+            spec["pivot"],
+            dilate=spec.get("dilate", 5),
+            feather=spec.get("feather", 0.7),
+            box_margin=spec.get("box_margin", 8),
+            exclude_polygons=spec.get("exclude_polygons"),
+            exclude_dilate=spec.get("exclude_dilate", 3),
+            exclude_feather=spec.get("exclude_feather", 0.55),
+        )
+
+    head_sensor = save_mask(
+        full,
+        output_dir,
+        "head_sensor",
+        head_sensor_polygons,
+        dilate=5,
+        feather=0.55,
+        box_margin=6,
+    )
 
     rig = {
-        "source": str(source_path),
+        "source": source_path.as_posix(),
         "sourceCrop": crop,
         "full": {
             "file": "full.png",
@@ -237,6 +363,7 @@ def build(source_path: Path, output_dir: Path, crop: tuple[float, float, float, 
             "x": full.width * 0.36,
             "y": full.height * 0.52,
         },
+        "headSensor": head_sensor,
         "parts": parts,
     }
     (output_dir / "rig.json").write_text(json.dumps(rig, ensure_ascii=False, indent=2), encoding="utf-8")

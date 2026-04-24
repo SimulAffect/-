@@ -10,19 +10,62 @@ AURA.heroSketch = (p) => {
   const SHOW_RIG_NODES = false;
   const FISH_ASSET_BASE = 'assets/fish_proto/right_upper/';
 
+  const FLOW_SCALE = 24;
+  const MIN_FORWARD_SPEED = 0.46;
+  const MAX_FORWARD_SPEED = 1.08;
+  const MAX_TURN_RATE = 0.038;
+  const TURN_FORCE = 0.0065;
+  const TURN_DAMPING = 0.86;
+
+  const MOUSE_INFLUENCE_RADIUS = 170;
+  const MOUSE_AVOID_STRENGTH = 0.18;
+  const MOUSE_MAX_DEFLECT = 0.46;
+  const MOUSE_AVOID_SMOOTH = 0.12;
+  const HEAD_OVERLAP_HOLD_FRAMES = 48;
+  const HEAD_SENSOR_ALPHA_THRESHOLD = 28;
+
+  const DART_DURATION = 16;
+  const DART_COOLDOWN = 70;
+  const DART_SPEED_BOOST = 1.05;
+  const DART_TAIL_BOOST = 0.5;
+
   const fish = [];
   const fishImages = {};
   const fishParts = ['tail_lower', 'tail_mid', 'tail_upper', 'fin_ventral', 'body'];
+  let headSensorImage = null;
   let fishRig = null;
   let cols;
   let rows;
-  const scale = 24;
   let zOff = 0;
   let heroEl;
+  let mouseSeen = false;
+  let lastMouse = null;
+  let mouseSpeed = 0;
+
+  function angleDelta(from, to) {
+    return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+  }
 
   function lerpAngle(from, to, amount) {
-    const delta = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-    return from + delta * amount;
+    return from + angleDelta(from, to) * amount;
+  }
+
+  function mouseInsideCanvas() {
+    return mouseSeen && p.mouseX >= 0 && p.mouseX <= p.width && p.mouseY >= 0 && p.mouseY <= p.height;
+  }
+
+  function updateMouseState() {
+    if (!mouseInsideCanvas()) {
+      mouseSpeed *= 0.82;
+      return;
+    }
+
+    const current = p.createVector(p.mouseX, p.mouseY);
+    if (lastMouse) {
+      const instantSpeed = p5.Vector.dist(current, lastMouse);
+      mouseSpeed = p.lerp(mouseSpeed, instantSpeed, 0.42);
+    }
+    lastMouse = current;
   }
 
   function drawPart(name, angle = 0) {
@@ -48,56 +91,211 @@ AURA.heroSketch = (p) => {
     p.pop();
   }
 
+  function sampleSensorAlpha(localX, localY) {
+    const sensor = fishRig && fishRig.headSensor;
+    if (!sensor || !headSensorImage || !headSensorImage.pixels || !headSensorImage.pixels.length) {
+      return 0;
+    }
+
+    const sx = Math.floor(localX - sensor.x);
+    const sy = Math.floor(localY - sensor.y);
+    if (sx < 0 || sy < 0 || sx >= headSensorImage.width || sy >= headSensorImage.height) {
+      return 0;
+    }
+
+    const idx = 4 * (sy * headSensorImage.width + sx);
+    return headSensorImage.pixels[idx + 3] || 0;
+  }
+
   class FishAgent {
     constructor(index) {
       this.reset();
       if (index === 0) {
         this.pos = p.createVector(p.width * 0.32, p.height * 0.55);
-        this.vel = p.createVector(0.9, -0.08);
+        this.forwardHeading = -0.08;
+        this.forwardSpeed = 0.76;
+        this.cruiseSpeed = 0.76;
         this.displayWidth = 360;
       }
-      this.heading = this.vel.magSq() > 0.0001 ? this.vel.heading() + p.PI : p.random(p.TWO_PI);
       this.phase = p.random(p.TWO_PI);
-      this.swimRate = p.random(0.8, 1.15);
+      this.swimRate = p.random(0.86, 1.08);
     }
 
     reset() {
       this.pos = p.createVector(p.random(p.width), p.random(p.height));
-      this.vel = p.createVector(0, 0);
-      this.acc = p.createVector(0, 0);
-      this.maxSpeed = p.random(0.65, 1.15);
-      this.bodySway = p.random(0.015, 0.028);
+      this.forwardHeading = p.random(p.TWO_PI);
+      this.cruiseSpeed = p.random(0.62, 0.88);
+      this.forwardSpeed = this.cruiseSpeed;
+      this.turnVelocity = 0;
+      this.swimEnergy = 0.46;
+      this.bodySway = p.random(0.014, 0.026);
       this.displayWidth = p.random(300, 380);
+      this.dartTimer = 0;
+      this.dartCooldown = 0;
+      this.avoidHeading = this.forwardHeading;
+      this.headOverlapFrames = 0;
     }
 
-    follow(flowField) {
-      const x = p.floor(this.pos.x / scale);
-      const y = p.floor(this.pos.y / scale);
+    sampleFlowHeading(flowField) {
+      const x = p.floor(this.pos.x / FLOW_SCALE);
+      const y = p.floor(this.pos.y / FLOW_SCALE);
       const idx = x + y * cols;
-      if (flowField[idx]) {
-        this.acc.add(flowField[idx]);
-      }
+      return flowField[idx] ? flowField[idx].heading() : this.forwardHeading;
     }
 
-    applyMouse() {
+    getDartPhase() {
+      return this.dartTimer > 0 ? this.dartTimer / DART_DURATION : 0;
+    }
+
+    getSwimPhase() {
+      const energy = p.constrain(this.swimEnergy, 0, 1);
+      const dartTailRate = 1 + DART_TAIL_BOOST * this.getDartPhase();
+      return p.frameCount * 0.092 * this.swimRate * (0.82 + energy * 0.42) * dartTailRate + this.phase;
+    }
+
+    getBodyAngle() {
+      const energy = p.constrain(this.swimEnergy, 0, 1);
+      const swim = this.getSwimPhase();
+      return Math.sin(swim * 0.62) * this.bodySway * (0.75 + energy * 0.35);
+    }
+
+    worldToLocal(point) {
+      if (!fishRig || !fishRig.full || !fishRig.anchor) return null;
+      const rigWidth = fishRig.full.width || 1;
+      const drawScale = this.displayWidth / rigWidth;
+      const renderAngle = this.forwardHeading + p.PI + this.getBodyAngle();
+
+      const dx = point.x - this.pos.x;
+      const dy = point.y - this.pos.y;
+      const cosA = Math.cos(-renderAngle);
+      const sinA = Math.sin(-renderAngle);
+      const rx = dx * cosA - dy * sinA;
+      const ry = dx * sinA + dy * cosA;
+
+      return p.createVector(
+        rx / drawScale + fishRig.anchor.x,
+        ry / drawScale + fishRig.anchor.y
+      );
+    }
+
+    isMouseOverHead(mouse) {
+      const local = this.worldToLocal(mouse);
+      if (!local) return false;
+      return sampleSensorAlpha(local.x, local.y) >= HEAD_SENSOR_ALPHA_THRESHOLD;
+    }
+
+    getHeadPosition() {
+      const sensor = fishRig && fishRig.headSensor;
+      if (!sensor) {
+        const headDir = p5.Vector.fromAngle(this.forwardHeading);
+        return p5.Vector.add(this.pos, headDir.mult(this.displayWidth * 0.19));
+      }
+
+      const centerX = sensor.x + sensor.width * 0.48;
+      const centerY = sensor.y + sensor.height * 0.52;
+      const rigWidth = fishRig.full.width || 1;
+      const drawScale = this.displayWidth / rigWidth;
+      const renderAngle = this.forwardHeading + p.PI + this.getBodyAngle();
+      const localX = (centerX - fishRig.anchor.x) * drawScale;
+      const localY = (centerY - fishRig.anchor.y) * drawScale;
+
+      return p.createVector(
+        this.pos.x + localX * Math.cos(renderAngle) - localY * Math.sin(renderAngle),
+        this.pos.y + localX * Math.sin(renderAngle) + localY * Math.cos(renderAngle)
+      );
+    }
+
+    triggerDart() {
+      this.dartTimer = DART_DURATION;
+      this.dartCooldown = DART_COOLDOWN;
+      this.turnVelocity *= 0.35;
+      this.avoidHeading = this.forwardHeading;
+      this.headOverlapFrames = 0;
+    }
+
+    applyMouseToHeading(targetHeading) {
+      if (this.dartTimer > 0) {
+        this.avoidHeading = this.forwardHeading;
+        return this.forwardHeading;
+      }
+
+      this.avoidHeading = lerpAngle(this.avoidHeading, targetHeading, 0.06);
+      if (!mouseInsideCanvas()) return targetHeading;
+
       const mouse = p.createVector(p.mouseX, p.mouseY);
-      const d = p5.Vector.dist(this.pos, mouse);
-      if (d < 170) {
-        const force = p5.Vector.sub(this.pos, mouse);
-        force.setMag(0.45 * (1 - d / 170));
-        this.acc.add(force);
-      }
+      const headPos = this.getHeadPosition();
+      const toMouse = p5.Vector.sub(mouse, headPos);
+      const distance = toMouse.mag();
+      if (distance > MOUSE_INFLUENCE_RADIUS) return targetHeading;
+
+      const closeness = 1 - distance / MOUSE_INFLUENCE_RADIUS;
+      const awayHeading = p5.Vector.sub(headPos, mouse).heading();
+      const limitedAway = this.forwardHeading + p.constrain(
+        angleDelta(this.forwardHeading, awayHeading),
+        -MOUSE_MAX_DEFLECT,
+        MOUSE_MAX_DEFLECT
+      );
+      this.avoidHeading = lerpAngle(
+        this.avoidHeading,
+        limitedAway,
+        MOUSE_AVOID_SMOOTH * (0.7 + closeness * 0.8)
+      );
+      const influence = MOUSE_AVOID_STRENGTH * closeness * closeness;
+      const steeredHeading = lerpAngle(targetHeading, this.avoidHeading, influence);
+
+      return steeredHeading;
     }
 
-    update() {
-      this.vel.add(this.acc);
-      this.vel.limit(this.maxSpeed);
-      this.pos.add(this.vel);
-      this.acc.mult(0);
-
-      if (this.vel.magSq() > 0.0001) {
-        this.heading = lerpAngle(this.heading, this.vel.heading() + p.PI, 0.06);
+    update(flowField) {
+      if (this.dartCooldown > 0) {
+        this.dartCooldown--;
       }
+
+      let targetHeading = this.sampleFlowHeading(flowField);
+      targetHeading = this.applyMouseToHeading(targetHeading);
+
+      if (mouseInsideCanvas() && this.dartCooldown <= 0 && this.dartTimer <= 0) {
+        const mouse = p.createVector(p.mouseX, p.mouseY);
+        if (this.isMouseOverHead(mouse)) {
+          this.headOverlapFrames++;
+          if (this.headOverlapFrames >= HEAD_OVERLAP_HOLD_FRAMES) {
+            this.triggerDart();
+            targetHeading = this.forwardHeading;
+          }
+        } else if (this.headOverlapFrames > 0) {
+          this.headOverlapFrames = Math.max(0, this.headOverlapFrames - 2);
+        }
+      } else if (this.headOverlapFrames > 0) {
+        this.headOverlapFrames = Math.max(0, this.headOverlapFrames - 3);
+      }
+
+      const dartPhase = this.dartTimer > 0 ? this.dartTimer / DART_DURATION : 0;
+      if (this.dartTimer > 0) {
+        this.dartTimer--;
+        targetHeading = this.forwardHeading;
+      }
+
+      const turnDelta = angleDelta(this.forwardHeading, targetHeading);
+      const turnAccel = p.constrain(turnDelta * TURN_FORCE, -0.0045, 0.0045);
+      this.turnVelocity = p.constrain(
+        (this.turnVelocity + turnAccel) * TURN_DAMPING,
+        -MAX_TURN_RATE,
+        MAX_TURN_RATE
+      );
+      this.forwardHeading += this.turnVelocity;
+
+      const dartBoost = dartPhase > 0 ? DART_SPEED_BOOST * (0.35 + 0.65 * dartPhase) : 0;
+      const targetSpeed = p.constrain(this.cruiseSpeed + dartBoost, MIN_FORWARD_SPEED, MAX_FORWARD_SPEED + DART_SPEED_BOOST);
+      this.forwardSpeed = p.lerp(this.forwardSpeed, targetSpeed, dartPhase > 0 ? 0.26 : 0.045);
+      this.forwardSpeed = p.constrain(this.forwardSpeed, MIN_FORWARD_SPEED, MAX_FORWARD_SPEED + DART_SPEED_BOOST);
+
+      const headDir = p5.Vector.fromAngle(this.forwardHeading);
+      headDir.setMag(this.forwardSpeed);
+      this.pos.add(headDir);
+
+      const speedEnergy = p.constrain((this.forwardSpeed - MIN_FORWARD_SPEED) / (MAX_FORWARD_SPEED - MIN_FORWARD_SPEED), 0, 1);
+      const targetEnergy = p.constrain(0.34 + speedEnergy * 0.32 + dartPhase * 0.2, 0.28, 0.78);
+      this.swimEnergy = p.lerp(this.swimEnergy, targetEnergy, dartPhase > 0 ? 0.12 : 0.055);
     }
 
     edges() {
@@ -113,17 +311,17 @@ AURA.heroSketch = (p) => {
 
       const rigWidth = fishRig.full.width || 1;
       const drawScale = this.displayWidth / rigWidth;
-      const speed = p.constrain(this.vel.mag() / this.maxSpeed, 0, 1);
-      const swim = p.frameCount * 0.105 * this.swimRate + this.phase;
-      const bodyAngle = Math.sin(swim * 0.65) * this.bodySway;
-      const tailBase = Math.sin(swim) * p.radians(5 + speed * 5);
-      const tailMid = Math.sin(swim + 0.58) * p.radians(8 + speed * 7);
-      const tailTip = Math.sin(swim + 1.12) * p.radians(12 + speed * 10);
-      const fin = Math.sin(swim + 1.75) * p.radians(7 + speed * 4);
+      const energy = p.constrain(this.swimEnergy, 0, 1);
+      const swim = this.getSwimPhase();
+      const bodyAngle = Math.sin(swim * 0.62) * this.bodySway * (0.75 + energy * 0.35);
+      const tailBase = Math.sin(swim) * p.radians(4 + energy * 5);
+      const tailMid = Math.sin(swim + 0.58) * p.radians(7 + energy * 7);
+      const tailTip = Math.sin(swim + 1.12) * p.radians(10 + energy * 9);
+      const fin = Math.sin(swim + 1.75) * p.radians(6 + energy * 4);
 
       p.push();
       p.translate(this.pos.x, this.pos.y);
-      p.rotate(this.heading + bodyAngle);
+      p.rotate(this.forwardHeading + p.PI + bodyAngle);
       p.scale(drawScale);
       p.translate(-fishRig.anchor.x, -fishRig.anchor.y);
 
@@ -145,6 +343,9 @@ AURA.heroSketch = (p) => {
 
   p.preload = () => {
     fishRig = p.loadJSON(`${FISH_ASSET_BASE}rig.json`);
+    if (fishRig && fishRig.headSensor && fishRig.headSensor.file) {
+      headSensorImage = p.loadImage(`${FISH_ASSET_BASE}${fishRig.headSensor.file}`);
+    }
     for (const part of fishParts) {
       fishImages[part] = p.loadImage(`${FISH_ASSET_BASE}${part}.png`);
     }
@@ -157,9 +358,12 @@ AURA.heroSketch = (p) => {
     canvas.style('display', 'block');
     p.colorMode(p.HSB, 360, 100, 100, 100);
     p.imageMode(p.CORNER);
+    if (headSensorImage) {
+      headSensorImage.loadPixels();
+    }
 
-    cols = p.floor(p.width / scale) + 1;
-    rows = p.floor(p.height / scale) + 1;
+    cols = p.floor(p.width / FLOW_SCALE) + 1;
+    rows = p.floor(p.height / FLOW_SCALE) + 1;
 
     for (let i = 0; i < FISH_COUNT; i++) {
       fish.push(new FishAgent(i));
@@ -167,6 +371,7 @@ AURA.heroSketch = (p) => {
   };
 
   p.draw = () => {
+    updateMouseState();
     p.background(40, 5, 98, 18);
 
     const flowField = [];
@@ -185,18 +390,20 @@ AURA.heroSketch = (p) => {
     zOff += 0.002;
 
     for (const swimmer of fish) {
-      swimmer.follow(flowField);
-      swimmer.applyMouse();
-      swimmer.update();
+      swimmer.update(flowField);
       swimmer.edges();
       swimmer.draw();
     }
   };
 
+  p.mouseMoved = () => {
+    mouseSeen = true;
+  };
+
   p.windowResized = () => {
     if (!heroEl) return;
     p.resizeCanvas(heroEl.offsetWidth, heroEl.offsetHeight);
-    cols = p.floor(p.width / scale) + 1;
-    rows = p.floor(p.height / scale) + 1;
+    cols = p.floor(p.width / FLOW_SCALE) + 1;
+    rows = p.floor(p.height / FLOW_SCALE) + 1;
   };
 };

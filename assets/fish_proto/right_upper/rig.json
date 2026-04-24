@@ -1,5 +1,5 @@
 {
-  "source": "D:\\VHDM7\\Documents\\作品集\\fork-fish\\assets\\goldfish_source.png",
+  "source": "D:/VHDM7/Documents/作品集/fork-fish/assets/goldfish_source.png",
   "sourceCrop": [
     0.6,
     0.15,
@@ -15,60 +15,67 @@
     "x": 123.47999999999999,
     "y": 132.08
   },
+  "headSensor": {
+    "file": "head_sensor.png",
+    "x": 12,
+    "y": 14,
+    "width": 127,
+    "height": 140
+  },
   "parts": {
     "body": {
       "file": "body.png",
-      "x": 14,
-      "y": 14,
-      "width": 190,
-      "height": 200,
+      "x": 10,
+      "y": 10,
+      "width": 249,
+      "height": 216,
       "pivot": {
-        "x": 109.47999999999999,
-        "y": 118.08000000000001
+        "x": 113.47999999999999,
+        "y": 122.08000000000001
       }
     },
     "tail_upper": {
       "file": "tail_upper.png",
-      "x": 97,
-      "y": 16,
-      "width": 180,
-      "height": 114,
+      "x": 127,
+      "y": 10,
+      "width": 163,
+      "height": 133,
       "pivot": {
-        "x": 47.06,
-        "y": 103.38
+        "x": 17.060000000000002,
+        "y": 109.38
       }
     },
     "tail_mid": {
       "file": "tail_mid.png",
-      "x": 111,
-      "y": 82,
-      "width": 192,
-      "height": 80,
+      "x": 142,
+      "y": 71,
+      "width": 171,
+      "height": 110,
       "pivot": {
-        "x": 36.49000000000001,
-        "y": 45.0
+        "x": 5.490000000000009,
+        "y": 56.0
       }
     },
     "tail_lower": {
       "file": "tail_lower.png",
-      "x": 147,
-      "y": 132,
-      "width": 139,
-      "height": 99,
+      "x": 135,
+      "y": 96,
+      "width": 188,
+      "height": 149,
       "pivot": {
-        "x": -6.3700000000000045,
-        "y": 7.700000000000017
+        "x": 5.6299999999999955,
+        "y": 43.70000000000002
       }
     },
     "fin_ventral": {
       "file": "fin_ventral.png",
-      "x": 56,
-      "y": 104,
-      "width": 69,
-      "height": 75,
+      "x": 48,
+      "y": 85,
+      "width": 73,
+      "height": 98,
       "pivot": {
-        "x": 36.61,
-        "y": 33.16
+        "x": 44.61,
+        "y": 52.16
       }
     }
   }
