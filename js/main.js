@@ -53,43 +53,14 @@ window.AURA = window.AURA || {};
 
   /* ---------- Hero 引导页进入效果 ---------- */
   function initHeroOverlay() {
-    const hero = document.getElementById('hero');
     const indicator = document.querySelector('.scroll-indicator');
-    if (!hero) return;
+    const projects = document.getElementById('projects');
 
-    // Lock body scroll initially
-    document.body.style.overflow = 'hidden';
-
-    const enterGallery = () => {
-      hero.classList.add('hidden');
-      document.body.style.overflow = ''; // Unlock scroll
-      window.scrollTo(0, 0); // Ensure at top
-      
-      // Prevent p5.js from rendering hero indefinitely
-      if (AURA.heroSketch && AURA.heroSketch.noLoop) {
-        setTimeout(() => AURA.heroSketch.noLoop(), 1000);
-      }
-    };
-
-    if (indicator) {
-      indicator.addEventListener('click', enterGallery);
+    if (indicator && projects) {
+      indicator.addEventListener('click', () => {
+        projects.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     }
-    
-    // Optional: allow scrolling down to trigger enter
-    window.addEventListener('wheel', (e) => {
-      if (e.deltaY > 0 && !hero.classList.contains('hidden')) {
-        enterGallery();
-      }
-    }, { once: true });
-    
-    // Optional: allow touch swipe up to trigger enter
-    let touchStartY = 0;
-    window.addEventListener('touchstart', e => touchStartY = e.touches[0].clientY);
-    window.addEventListener('touchend', e => {
-      if (touchStartY - e.changedTouches[0].clientY > 50 && !hero.classList.contains('hidden')) {
-        enterGallery();
-      }
-    }, { once: true });
   }
 
   /* ---------- 生成艺术区域可见性检测 ---------- */
@@ -144,7 +115,7 @@ window.AURA = window.AURA || {};
 
     /* 初始化 p5.js 实例 */
     if (AURA.heroSketch) new p5(AURA.heroSketch);
-    if (AURA.artSketch) {
+    if (AURA.artSketch && document.getElementById('art-canvas')) {
       new p5(AURA.artSketch);
       /* 延迟初始化 seed 显示 */
       setTimeout(() => {

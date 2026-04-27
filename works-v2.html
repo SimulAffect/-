@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品案例 · 竹影版本 | Fork Fish Portfolio</title>
+  <meta name="description" content="以竹影、几何线条与交互动效呈现的多项目作品案例页。">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/works-v2.css">
+</head>
+<body>
+  <section class="main-hero-insert" aria-label="主项目 Hero">
+    <nav class="nav" id="main-nav">
+      <a href="index.html" class="nav-logo">PORT<span>FOLIO</span></a>
+
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a href="index.html#projects" data-i18n="nav.projects">作品</a></li>
+          <li><a href="index.html#generative-art" data-i18n="nav.art">生成艺术</a></li>
+          <li><a href="index.html#about" data-i18n="nav.about">关于</a></li>
+        </ul>
+        <button class="lang-toggle" id="lang-btn">EN</button>
+      </div>
+    </nav>
+
+    <section id="hero">
+      <div id="hero-canvas"></div>
+      <div class="hero-content">
+        <p class="hero-label">Creative Technologist</p>
+        <h1 class="hero-title">CREATIVE<br>PORTFOLIO</h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">探索 AI 与创意的交汇地带</p>
+        <p class="hero-tags" data-i18n="hero.tags">AI 应用开发 · 创意网站构建 · 生成式艺术</p>
+      </div>
+      <div class="scroll-indicator">
+        <span data-i18n="hero.scroll">向下探索</span>
+        <div class="scroll-arrow"></div>
+      </div>
+    </section>
+  </section>
+
+  <div class="bamboo-stage" id="bamboo-stage" aria-hidden="true"></div>
+  <div class="wind-veil" aria-hidden="true"></div>
+
+  <header class="v2-nav" aria-label="作品案例导航">
+    <a class="v2-brand" href="index.html">FORK FISH</a>
+    <nav class="v2-links">
+      <a href="#works-v2-entry">入口</a>
+      <a href="#cases">案例</a>
+      <a href="#archive">归档</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="v2-hero" id="works-v2-entry" aria-labelledby="v2-title">
+      <div class="entry-copy reveal-seq">
+        <p class="eyebrow">Selected Works</p>
+        <h1 id="v2-title">作品案例</h1>
+        <p class="hero-statement">
+          从 AI 应用、互动测试到生成式视觉，整理具有代表性的实验与产品化作品。
+        </p>
+      </div>
+
+      <section class="hero-showcase reveal-seq" aria-label="当前作品">
+        <div class="scoop-media" id="scoop-media" data-theme="21-lab">
+          <div class="media-scene media-21-lab" aria-hidden="true">
+            <span class="plane plane-a"></span>
+            <span class="plane plane-b"></span>
+            <span class="signal signal-a"></span>
+            <span class="signal signal-b"></span>
+            <span class="node node-a"></span>
+            <span class="node node-b"></span>
+          </div>
+        </div>
+
+        <article class="featured-case" aria-live="polite">
+          <p class="case-meta" id="case-meta">01 / AI WEB APP</p>
+          <h2 id="case-title">21 Lab</h2>
+          <p id="case-summary">
+            面向心理测评体验的完整产品闭环，从进入测试到结果解释、账户与付费流程形成统一叙事。
+          </p>
+          <dl class="case-fields">
+            <div>
+              <dt>项目定位</dt>
+              <dd id="case-position">心理测评平台</dd>
+            </div>
+            <div>
+              <dt>设计职责</dt>
+              <dd id="case-role">产品结构、交互路径、前端实现</dd>
+            </div>
+            <div>
+              <dt>技术方式</dt>
+              <dd id="case-method">Web 应用、账户流程、结果页系统</dd>
+            </div>
+            <div>
+              <dt>输出成果</dt>
+              <dd id="case-output">可浏览的完整体验原型</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <div class="lattice-mark" aria-hidden="true"></div>
+      <div class="eave-mark" aria-hidden="true"></div>
+    </section>
+
+    <section class="case-board" id="cases" aria-labelledby="case-board-title">
+      <div class="board-heading">
+        <p class="eyebrow">Case Board</p>
+        <h2 id="case-board-title">项目索引</h2>
+      </div>
+
+      <div class="case-switcher" role="list" aria-label="作品案例列表">
+        <button class="case-card active" type="button" data-case="21-lab" role="listitem">
+          <span>01</span>
+          <strong>21 Lab</strong>
+          <em>心理测评平台</em>
+        </button>
+        <button class="case-card" type="button" data-case="deep-sea" role="listitem">
+          <span>02</span>
+          <strong>Deep Sea Personality</strong>
+          <em>人格互动体验</em>
+        </button>
+        <button class="case-card" type="button" data-case="brand-engine" role="listitem">
+          <span>03</span>
+          <strong>Brand Narrative Engine</strong>
+          <em>品牌叙事工具</em>
+        </button>
+        <button class="case-card" type="button" data-case="algo-verses" role="listitem">
+          <span>04</span>
+          <strong>Algorithmic Verses</strong>
+          <em>生成艺术实验</em>
+        </button>
+        <button class="case-card" type="button" data-case="portfolio-meta" role="listitem">
+          <span>05</span>
+          <strong>Portfolio Meta</strong>
+          <em>作品集系统</em>
+        </button>
+      </div>
+    </section>
+
+    <section class="archive-panel" id="archive" aria-labelledby="archive-title">
+      <div>
+        <p class="eyebrow">Archive Logic</p>
+        <h2 id="archive-title">动静之间的展示秩序</h2>
+      </div>
+      <p>
+        竹竿以缓慢摆动维持场景的重量，枝条在风向变化中产生中等幅度的回弹，叶片则以更快的频率形成轻盈层次。
+        项目切换时，媒体框和文字发生短暂响应，像风穿过竹林后留下的局部波动。
+      </p>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/hero-bg.js"></script>
+  <script src="js/hero-insert.js"></script>
+  <script src="js/works-v2.js"></script>
+</body>
+</html>

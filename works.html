@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品案例 | Fork Fish Portfolio</title>
+  <meta name="description" content="AI 应用、交互叙事与生成式视觉作品案例。">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/works.css">
+</head>
+<body>
+  <section class="main-hero-insert" aria-label="主项目 Hero">
+    <nav class="nav" id="main-nav">
+      <a href="index.html" class="nav-logo">PORT<span>FOLIO</span></a>
+
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a href="index.html#projects" data-i18n="nav.projects">作品</a></li>
+          <li><a href="index.html#generative-art" data-i18n="nav.art">生成艺术</a></li>
+          <li><a href="index.html#about" data-i18n="nav.about">关于</a></li>
+        </ul>
+        <button class="lang-toggle" id="lang-btn">EN</button>
+      </div>
+    </nav>
+
+    <section id="hero">
+      <div id="hero-canvas"></div>
+      <div class="hero-content">
+        <p class="hero-label">Creative Technologist</p>
+        <h1 class="hero-title">CREATIVE<br>PORTFOLIO</h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">探索 AI 与创意的交汇地带</p>
+        <p class="hero-tags" data-i18n="hero.tags">AI 应用开发 · 创意网站构建 · 生成式艺术</p>
+      </div>
+      <div class="scroll-indicator">
+        <span data-i18n="hero.scroll">向下探索</span>
+        <div class="scroll-arrow"></div>
+      </div>
+    </section>
+  </section>
+
+  <div id="bamboo-canvas" aria-hidden="true"></div>
+
+  <header class="work-nav" aria-label="作品案例导航">
+    <a class="work-brand" href="index.html">FORK FISH</a>
+    <nav class="work-links">
+      <a href="#cases">案例</a>
+      <a href="#method">方法</a>
+      <a href="#contact">联系</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="work-hero" aria-labelledby="works-title">
+      <div class="geometry-line eave-line" aria-hidden="true"></div>
+      <div class="geometry-line window-lattice" aria-hidden="true"></div>
+      <svg class="taihu-stone" viewBox="0 0 180 240" aria-hidden="true">
+        <path d="M96 9C58 20 40 48 47 80c-28 19-37 56-17 86 17 26 7 52 43 63 36 12 76-4 83-39 6-31-16-42 6-75 20-30 2-72-28-76-6-19-17-27-38-30Z"/>
+        <path d="M86 62c-21 8-18 37 4 38 24 1 30-32 8-39"/>
+        <path d="M112 135c-20-3-29 23-12 33 18 11 38-9 28-25"/>
+        <path d="M58 149c-16 2-20 24-5 32 15 9 31-7 25-22"/>
+      </svg>
+
+      <div class="hero-copy">
+        <p class="eyebrow">Selected Works</p>
+        <h1 id="works-title">作品案例</h1>
+        <p class="hero-intro">
+          围绕 AI 应用、交互叙事与生成式视觉，整理近阶段具有代表性的实验与产品化作品。
+        </p>
+      </div>
+
+      <section class="showcase" aria-label="当前案例展示">
+        <div class="scoop-shell">
+          <div class="scoop-frame" id="case-media" aria-label="案例媒体展示">
+            <div class="media-art media-21lab" aria-hidden="true">
+              <span class="orb orb-a"></span>
+              <span class="orb orb-b"></span>
+              <span class="route route-a"></span>
+              <span class="route route-b"></span>
+              <span class="metric metric-a"></span>
+              <span class="metric metric-b"></span>
+            </div>
+          </div>
+        </div>
+
+        <article class="active-case" aria-live="polite">
+          <p class="case-index" id="active-index">01 / AI WEB APP</p>
+          <h2 id="active-title">21 Lab</h2>
+          <p id="active-summary">
+            面向心理测评体验的完整产品闭环，从进入测试到结果解释、账户与付费流程形成统一叙事。
+          </p>
+          <dl class="active-facts">
+            <div>
+              <dt>项目定位</dt>
+              <dd id="active-position">心理测评平台</dd>
+            </div>
+            <div>
+              <dt>设计职责</dt>
+              <dd id="active-role">产品结构、交互路径、前端实现</dd>
+            </div>
+            <div>
+              <dt>技术方式</dt>
+              <dd id="active-method">Web 应用、账户流程、结果页系统</dd>
+            </div>
+            <div>
+              <dt>输出成果</dt>
+              <dd id="active-output">可浏览的完整体验原型</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+    </section>
+
+    <section class="case-index-section" id="cases" aria-labelledby="cases-title">
+      <div class="section-heading">
+        <p class="eyebrow">Case Index</p>
+        <h2 id="cases-title">案例目录</h2>
+      </div>
+
+      <div class="case-list" role="list" aria-label="作品案例列表">
+        <button class="case-row active" type="button" data-case="21-lab" role="listitem">
+          <span>01</span>
+          <strong>21 Lab</strong>
+          <em>心理测评平台</em>
+        </button>
+        <button class="case-row" type="button" data-case="deep-sea" role="listitem">
+          <span>02</span>
+          <strong>Deep Sea Personality</strong>
+          <em>人格互动体验</em>
+        </button>
+        <button class="case-row" type="button" data-case="brand-engine" role="listitem">
+          <span>03</span>
+          <strong>Brand Narrative Engine</strong>
+          <em>品牌叙事工具</em>
+        </button>
+        <button class="case-row" type="button" data-case="algo-verses" role="listitem">
+          <span>04</span>
+          <strong>Algorithmic Verses</strong>
+          <em>生成艺术实验</em>
+        </button>
+        <button class="case-row" type="button" data-case="portfolio-meta" role="listitem">
+          <span>05</span>
+          <strong>Portfolio Meta</strong>
+          <em>作品集系统</em>
+        </button>
+      </div>
+    </section>
+
+    <section class="method-section" id="method" aria-labelledby="method-title">
+      <div class="method-panel">
+        <p class="eyebrow">Method</p>
+        <h2 id="method-title">从具象到线条</h2>
+        <p>
+          页面将传统物象保留为可辨认的结构，而不是把它们彻底抽象成无来源的纹样。
+          竹竿保留节与垂直骨架，竹叶保留披针形与分组生长；太湖石保留孔洞与瘦皱轮廓；
+          窗棂保留横竖格线，瓦木檐保留层叠出挑的秩序。
+        </p>
+      </div>
+      <div class="method-grid" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="work-footer" id="contact">
+    <p>FORK FISH / Creative Technology Portfolio</p>
+    <a href="mailto:hello@example.com">hello@example.com</a>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/hero-bg.js"></script>
+  <script src="js/hero-insert.js"></script>
+  <script src="js/works.js"></script>
+</body>
+</html>

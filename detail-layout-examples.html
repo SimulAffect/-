@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多案例详情页版式案例 | Fork Fish Portfolio</title>
+  <meta name="description" content="三个多案例作品展示页版式方向样张：极简 case study、视觉冲击、项目汇报。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/detail-layout-examples.css">
+</head>
+<body>
+  <header class="study-nav" aria-label="版式案例导航">
+    <a class="study-brand" href="index.html">FORK FISH</a>
+    <nav class="study-links">
+      <a href="#minimal">极简 Case</a>
+      <a href="#impact">视觉冲击</a>
+      <a href="#report">项目汇报</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="study-intro" aria-labelledby="study-title">
+      <div class="intro-mark">MULTI CASE PAGE STUDIES</div>
+      <h1 id="study-title">多案例展示页的三种版式</h1>
+      <p>
+        这次不放占位图，直接测试一页承载多条案例时的信息组织。三套方案分别强调叙事感、
+        视觉能量和项目说明效率，后续可以把其中一种结构再融入竹叶、凹角矩形、太湖石、
+        窗棂等几何化东方元素。
+      </p>
+    </section>
+
+    <section class="layout-section minimal-study reveal-block" id="minimal" aria-labelledby="minimal-title">
+      <div class="variant-label">
+        <span>01</span>
+        <strong>偏极简高级</strong>
+      </div>
+
+      <div class="minimal-grid">
+        <aside class="case-rail">
+          <span>SELECTED WORKS</span>
+          <span>2024-2026</span>
+          <span>CASE INDEX</span>
+        </aside>
+
+        <article class="minimal-copy">
+          <p class="section-kicker">Design Case Index</p>
+          <h2 id="minimal-title">把多条作品排成一份安静、可阅读的作品册</h2>
+          <p>
+            这版适合把作品集当成编辑式目录：每条案例有明确编号、标题、短摘要和标签。
+            没有大图抢注意力，靠文字节奏、留白和细线结构建立高级感。
+          </p>
+          <dl class="case-facts">
+            <div>
+              <dt>适合内容</dt>
+              <dd>品牌项目、交互作品、成熟案例复盘、作品集精选目录</dd>
+            </div>
+            <div>
+              <dt>视觉重心</dt>
+              <dd>留白、编号、标题层级、克制的线条秩序</dd>
+            </div>
+          </dl>
+        </article>
+
+        <div class="quiet-case-list" aria-label="极简多案例列表">
+          <article class="quiet-case">
+            <span class="case-number">01</span>
+            <h3>21 Lab 心理测试平台</h3>
+            <p>从测评入口、账户系统到付费闭环，整理为完整产品案例。</p>
+            <div class="case-tags"><span>AI Web App</span><span>Full-stack</span></div>
+          </article>
+          <article class="quiet-case">
+            <span class="case-number">02</span>
+            <h3>深海人格测试</h3>
+            <p>用叙事、视觉隐喻和互动流程，把人格测量转成沉浸体验。</p>
+            <div class="case-tags"><span>Interaction</span><span>Story UX</span></div>
+          </article>
+          <article class="quiet-case">
+            <span class="case-number">03</span>
+            <h3>品牌叙事引擎</h3>
+            <p>把品牌材料输入、策略分析和视觉提案输出组织成一条工作流。</p>
+            <div class="case-tags"><span>AI Tool</span><span>Brand System</span></div>
+          </article>
+        </div>
+
+        <div class="minimal-outline" aria-label="页面结构示意">
+          <div><span>Browse</span><p>快速扫视案例</p></div>
+          <div><span>Compare</span><p>比较类型与能力</p></div>
+          <div><span>Open</span><p>进入单个详情</p></div>
+          <div><span>Contact</span><p>形成合作判断</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout-section impact-study reveal-block" id="impact" aria-labelledby="impact-title">
+      <canvas id="impact-canvas" aria-hidden="true"></canvas>
+      <div class="variant-label light">
+        <span>02</span>
+        <strong>偏视觉冲击</strong>
+      </div>
+
+      <div class="impact-grid">
+        <div class="impact-meta">
+          <span>GENERATIVE SYSTEM</span>
+          <span>LIVE CANVAS</span>
+          <span>AI / MOTION / WEB</span>
+        </div>
+
+        <div class="impact-title-block">
+          <p class="section-kicker">AI & Generative Works</p>
+          <h2 id="impact-title">让每条案例都像一个可进入的视觉场</h2>
+        </div>
+
+        <div class="impact-case-field" aria-label="视觉冲击多案例">
+          <article class="impact-case active">
+            <span>01 / AI APP</span>
+            <h3>21 Lab</h3>
+            <p>完整产品闭环与沉浸式测评体验。</p>
+          </article>
+          <article class="impact-case">
+            <span>02 / CREATIVE TEST</span>
+            <h3>Deep Sea</h3>
+            <p>深海叙事、人格映射与交互路径。</p>
+          </article>
+          <article class="impact-case">
+            <span>03 / GENERATIVE</span>
+            <h3>Algorithmic Verses</h3>
+            <p>流场、粒子和视觉诗的生成实验。</p>
+          </article>
+          <article class="impact-case">
+            <span>04 / META</span>
+            <h3>Portfolio System</h3>
+            <p>作品集自身作为一次前端与审美实验。</p>
+          </article>
+        </div>
+
+        <div class="impact-copy">
+          <p>
+            这版不是给每个案例塞图片，而是让案例卡片本身成为视觉对象。
+            动态背景负责气氛，卡片用比例、错位和高对比标签建立记忆点。
+          </p>
+          <div class="impact-actions" aria-label="重点信息">
+            <span>Animated</span>
+            <span>Exhibition</span>
+            <span>Explorable</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout-section report-study reveal-block" id="report" aria-labelledby="report-title">
+      <div class="variant-label">
+        <span>03</span>
+        <strong>偏项目汇报</strong>
+      </div>
+
+      <div class="report-shell">
+        <header class="report-header">
+          <div>
+            <p class="section-kicker">Project Report Index</p>
+            <h2 id="report-title">把多条案例的能力、过程、结果都摆到台面上</h2>
+          </div>
+          <p>
+            这版更像一份可浏览的项目交付目录：每行是一条案例，每列回答招聘方或合作方最关心的问题。
+            它强调对比、查阅和判断效率。
+          </p>
+        </header>
+
+        <div class="report-metrics" aria-label="作品集汇总指标示例">
+          <div><span>Cases</span><strong>6 Selected</strong></div>
+          <div><span>Focus</span><strong>AI + Creative Web</strong></div>
+          <div><span>Output</span><strong>Product / Art / System</strong></div>
+        </div>
+
+        <div class="report-table" aria-label="多案例项目汇报表">
+          <article class="report-row report-head">
+            <span>案例</span>
+            <span>角色</span>
+            <span>方法</span>
+            <span>产出</span>
+          </article>
+          <article class="report-row">
+            <span><strong>21 Lab</strong><small>心理测试平台</small></span>
+            <span>产品设计 / 前端</span>
+            <span>测评流程、账户、支付、结果页</span>
+            <span>完整 Web App 原型</span>
+          </article>
+          <article class="report-row">
+            <span><strong>Deep Sea Personality</strong><small>人格互动体验</small></span>
+            <span>交互叙事 / 视觉系统</span>
+            <span>人格模型、深海隐喻、动效节奏</span>
+            <span>沉浸式测试页面</span>
+          </article>
+          <article class="report-row">
+            <span><strong>Brand Narrative Engine</strong><small>品牌叙事工具</small></span>
+            <span>AI 工作流设计</span>
+            <span>材料整理、策略生成、提案结构</span>
+            <span>AI 辅助品牌方案</span>
+          </article>
+          <article class="report-row">
+            <span><strong>Algorithmic Verses</strong><small>生成艺术实验</small></span>
+            <span>创意编程</span>
+            <span>流场、粒子、参数化构图</span>
+            <span>可交互视觉系统</span>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/detail-layout-examples.js"></script>
+</body>
+</html>
